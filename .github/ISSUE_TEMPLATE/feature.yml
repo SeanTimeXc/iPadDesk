@@ -1,0 +1,17 @@
+name: Feature request / 功能建议
+description: Suggest a change to your workflow / 提出使用流程上的改进
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? / 你想完成什么操作？
+      description: Please omit identifying details. / 请隐去个人及设备标识。
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed behavior / 期望的行为
+      description: How should manual switching and other displays behave? / 手动切换时应如何处理其他显示器？
+    validations:
+      required: true

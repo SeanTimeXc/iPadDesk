@@ -1,0 +1,38 @@
+name: Bug report / 问题反馈
+description: Describe an unexpected connection or menu behavior / 反馈连接或菜单异常
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not post serial numbers, device names, pairing digests, screenshots with account details or full logs. See [SECURITY.md](https://github.com/SeanTimeXc/iPadDesk/blob/main/SECURITY.md) for private reports.
+        请勿上传序列号、设备名、配对摘要、包含账户信息的截图或完整日志。安全问题请参阅安全说明。
+  - type: input
+    id: versions
+    attributes:
+      label: Versions / 版本
+      placeholder: "macOS …, iPadOS …, iPadDesk …"
+    validations:
+      required: true
+  - type: dropdown
+    id: manual
+    attributes:
+      label: Does Sidecar work without iPadDesk? / 退出应用后系统随航是否正常？
+      options:
+        - Yes / 正常
+        - No / 异常
+        - Untested / 未测试
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Include the connection type, sleep or wake sequence and pause state. / 请说明连接方式、休眠唤醒顺序和暂停状态。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior / 预期与实际表现
+    validations:
+      required: true

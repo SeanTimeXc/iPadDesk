@@ -1,0 +1,60 @@
+# iPadDesk
+
+**English** · [简体中文](README.zh-CN.md) · [Setup & troubleshooting](docs/guide.md) · [Changelog](CHANGELOG.md)
+
+![iPadDesk extends a single landscape from a Mac display to an iPad](docs/ipaddesk.svg)
+
+[![macOS build and tests](https://github.com/SeanTimeXc/iPadDesk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SeanTimeXc/iPadDesk/actions/workflows/ci.yml)
+[MIT](LICENSE) · macOS 13+ · English & 简体中文
+
+**Plug in your iPad to extend your Mac desktop. Pause when you want to use iPad apps with the same keyboard and mouse.**
+
+iPadDesk lives in the macOS menu bar. Pair one iPad once, and the app tries to restore [Apple Sidecar](https://support.apple.com/en-us/102597) when you connect the USB cable, launch the app or wake the Mac. Your pause choice survives a wake, a cable change and a restart.
+
+> **Early release · 0.1.0** — iPadDesk uses Apple's private SidecarCore framework. A macOS update can break it. Verify that Sidecar works manually before installing. Keep a regular Mac display available for setup.
+
+## Get started
+
+You need a Mac running macOS 13 or later, a Sidecar-compatible iPad and a USB data cable. Sign in to the same Apple Account on both devices and trust the Mac on your iPad. The app builds with Apple's Command Line Tools. If needed, install them with `xcode-select --install` first.
+
+```sh
+git clone https://github.com/SeanTimeXc/iPadDesk.git
+cd iPadDesk
+make install
+open "$HOME/Applications/iPadDesk.app"
+```
+
+`make install` tests, builds, signs locally and copies the app to your user Applications folder. It stops if a copy is already there. No administrator access or package manager is required.
+
+1. Connect **one** unlocked iPad via USB. In **System Settings → Displays**, select it and choose **Extended Display**. Check that the Mac desktop appears on that iPad.
+2. In the menu bar, choose **iPad → Pair This iPad…**. Confirm the displayed name matches the device on your desk.
+3. Optionally enable **Open at Login**. Leave the app running to handle USB and wake events.
+
+## At your desk
+
+| You want to… | What to do |
+| --- | --- |
+| Use a second screen | Connect the paired iPad by USB. If it stays disconnected, unlock it and choose **Resume Auto-Extend**. |
+| Control iPad apps from the Mac | Choose **Pause for Universal Control…**. In Displays, select the iPad under **Link Keyboard and Mouse**. |
+| Keep the app from reclaiming the screen | Leave it paused. The menu bar shows **iPad ‖**. Only **Resume Auto-Extend** clears the pause. |
+| End a session | Unplug in automatic mode. iPadDesk requests a disconnect. Check the iPad, since Sidecar can stay connected over Wi-Fi. |
+
+Switching away from Sidecar in macOS while the Mac is awake and USB is connected can also pause the app. Unexpected connection loss looks similar. [Read how to recover, update or uninstall](docs/guide.md).
+
+## Privacy and scope
+
+- **Local pairing.** The app stores two SHA-256 device digests and a pause flag in your user preferences. It includes no analytics, network client, bundled third-party library or updater.
+- **Explicit controls.** Login startup is optional. iPadDesk leaves your system-wide Universal Control settings alone. macOS handles the display stream.
+- **One paired iPad.** The cable triggers automation. It does not guarantee the display stream stays wired. There is no headless boot or login-screen support.
+
+## Development
+
+`make check` runs state and simulated session tests, checks both menu translations, builds the app and verifies the local signature. No iPad is needed for these checks. CI does not test real Sidecar hardware.
+
+[Contributing](CONTRIBUTING.md) · [How it works](docs/architecture.md) · [Report a bug](https://github.com/SeanTimeXc/iPadDesk/issues/new/choose) · [Security](SECURITY.md)
+
+## Credits and license
+
+The USB workflow was inspired by [AutoSidecar](https://github.com/koonweee/auto-ipad-sidecar). [SidecarLauncher](https://github.com/Ocasio-J/SidecarLauncher) is useful background on Sidecar automation. iPadDesk builds independently with Apple frameworks. This community project is unaffiliated with Apple.
+
+[MIT](LICENSE) © 2026 SeanTimeXc
