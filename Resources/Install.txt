@@ -1,0 +1,21 @@
+iPadDesk  •  macOS 13+  •  Apple silicon & Intel
+
+Drag iPadDesk to Applications. Eject this disk image and open the installed app.
+Connect one unlocked iPad by USB. In System Settings → Displays, extend your
+Mac desktop to it. Choose iPad → Pair This iPad… in the Mac menu bar and
+confirm that the iPad on your cable is the one showing the desktop.
+
+This preview has an ad hoc signature and is not notarized by Apple. Check the
+download and its SHA-256 at the official release page. If macOS blocks it,
+review Apple's guidance. Do not disable system security protections.
+https://support.apple.com/en-us/102445
+
+将 iPadDesk 拖到“应用程序”，推出磁盘映像，再从“应用程序”打开。
+用 USB 连接一台已解锁的 iPad。在“系统设置 → 显示器”里将它设为扩展显示器。
+点 Mac 菜单栏的“iPad → 配对这台 iPad…”，确认显示桌面的设备正是接线的那台。
+
+此预览版使用临时签名，未经 Apple 公证。请在官方发布页核对来源和 SHA-256。
+若系统阻止打开，请先阅读苹果的安全说明。请保留系统安全防护。
+https://support.apple.com/zh-cn/102445
+
+https://github.com/SeanTimeXc/iPadDesk/releases

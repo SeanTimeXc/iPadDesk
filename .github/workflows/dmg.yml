@@ -1,0 +1,84 @@
+name: Publish DMG
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+        type: string
+        default: v0.1.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dmg-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    outputs:
+      sha256: ${{ steps.package.outputs.sha256 }}
+      source: ${{ steps.package.outputs.source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: package
+        name: Test, build, mount and inspect the universal app
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          bash scripts/package-dmg.sh "$TAG"
+          echo "source=$(git rev-parse "refs/tags/$TAG^{commit}")" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(cut -d ' ' -f1 build/release/*.dmg.sha256)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-dmg
+          path: |
+            build/release/*.dmg
+            build/release/*.dmg.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-dmg
+          path: release
+      - name: Verify the tag, publish without replacing assets, then verify downloads
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          SOURCE: ${{ needs.build.outputs.source }}
+          EXPECTED: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          name="iPadDesk-${TAG#v}-universal.dmg"
+          [[ -f "$name" && ! -L "$name" && -f "$name.sha256" && ! -L "$name.sha256" ]]
+          [[ "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" == "$SOURCE" ]]
+          gh release view "$TAG" --json tagName,isDraft
+          printf '%s  %s\n' "$EXPECTED" "$name" | cmp - "$name.sha256"
+          sha256sum --check "$name.sha256"
+          gh release upload "$TAG" "$name" "$name.sha256"
+          gh release download "$TAG" --dir check -p "$name" -p "$name.sha256"
+          cmp "$name" "check/$name"
+          cmp "$name.sha256" "check/$name.sha256"
+          cd check
+          sha256sum --check "$name.sha256"
+          cat "$name.sha256"
