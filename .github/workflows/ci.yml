@@ -1,0 +1,26 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make check
+      - name: Check a fresh installation in a temporary home
+        run: |
+          sandbox="$(mktemp -d)"
+          HOME="$sandbox" make install
+          test -x "$sandbox/Applications/iPadDesk.app/Contents/MacOS/iPadDesk"
+          git diff --exit-code
