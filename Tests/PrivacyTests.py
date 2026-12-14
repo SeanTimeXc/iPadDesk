@@ -33,6 +33,17 @@ class PrivacyTests(unittest.TestCase):
         return subprocess.run(["/bin/sh", "scripts/check-privacy.sh", *args],
                               cwd=self.root, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
+    def test_github_committer_does_not_exempt_other_addresses(self):
+        self.env.update(GIT_COMMITTER_NAME="GitHub", GIT_COMMITTER_EMAIL="noreply" + "@github.com")
+        self.git("commit", "--allow-empty", "-qm", "Web merge")
+        self.assertEqual(self.scan("--history").returncode, 0)
+        private = "synthetic" + "@invalid.test"
+        self.env["GIT_AUTHOR_EMAIL"] = private
+        self.git("commit", "--allow-empty", "-qm", "Private fixture")
+        result = self.scan("--history")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn(private.encode(), result.stdout)
+
     def test_signature_manifest(self):
         import plistlib
         disk = self.root / "disk"
@@ -71,7 +82,7 @@ class PrivacyTests(unittest.TestCase):
         pic = self.root / "example.png"
         pic.write_bytes(raw)
         self.assertEqual(self.scan().returncode, 0)
-        chunk = b"tEXtAuthor\\0Test"
+        chunk = b"tEXtAuthor\0Test"
         pic.write_bytes(raw[:-12] + struct.pack(">I", len(chunk)-4) + chunk +
                         struct.pack(">I", zlib.crc32(chunk)) + raw[-12:])
         self.assertNotEqual(self.scan().returncode, 0)

@@ -104,7 +104,12 @@ def scan(history):
     commits = git("rev-list", "--all", "HEAD").splitlines()
     for sha in commits:
         try:
-            check_bytes(git("cat-file", "commit", sha))
+            # Only GitHub's fixed web committer header is a service address.
+            # Authors and the entire message must still pass the privacy gate.
+            header, _, message = git("cat-file", "commit", sha).partition(b"\n\n")
+            header = re.sub(rb"(?m)^committer GitHub <noreply@github\.com> ",
+                            b"committer GitHub ", header)
+            check_bytes(header + b"\n\n" + message)
             for entry in git("ls-tree", "-rz", sha).split(b"\0"):
                 if not entry:
                     continue
