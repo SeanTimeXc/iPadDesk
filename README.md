@@ -15,7 +15,18 @@ iPadDesk lives in the macOS menu bar. Pair one iPad once, and the app tries to r
 
 ## Get started
 
-You need a Mac running macOS 13 or later, a Sidecar-compatible iPad and a USB data cable. Sign in to the same Apple Account on both devices and trust the Mac on your iPad. The app builds with Apple's Command Line Tools. If needed, install them with `xcode-select --install` first.
+You need a Mac running macOS 13 or later, a Sidecar-compatible iPad and a USB data cable. Sign in to the same Apple Account on both devices and trust the Mac on your iPad.
+
+**[Download iPadDesk 0.1.0 for Mac](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg)** · Universal DMG for Apple silicon and Intel · [SHA-256](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg.sha256) · [Release notes](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.0)
+
+Open the DMG and drag **iPadDesk** to **Applications**. Eject the image, then launch the installed app. Look for **iPad** in the menu bar. No compiler is needed.
+
+> This preview is ad hoc signed and has no Apple notarization. macOS may block the first launch. [Check the download](docs/guide.md#verify-the-download) and review [Apple’s guidance](https://support.apple.com/en-us/102445) before deciding whether to open it.
+
+<details>
+<summary>Build from source instead</summary>
+
+The app builds with Apple's Command Line Tools. If needed, install them with `xcode-select --install` first.
 
 ```sh
 git clone https://github.com/SeanTimeXc/iPadDesk.git
@@ -25,6 +36,10 @@ open "$HOME/Applications/iPadDesk.app"
 ```
 
 `make install` tests, builds, signs locally and copies the app to your user Applications folder. It stops if a copy is already there. No administrator access or package manager is required.
+
+</details>
+
+### Pair your iPad
 
 1. Connect **one** unlocked iPad via USB. In **System Settings → Displays**, select it and choose **Extended Display**. Check that the Mac desktop appears on that iPad.
 2. In the menu bar, choose **iPad → Pair This iPad…**. Confirm the displayed name matches the device on your desk.

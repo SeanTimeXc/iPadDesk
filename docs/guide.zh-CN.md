@@ -2,6 +2,16 @@
 
 [首页](../README.zh-CN.md) · [English](guide.md)
 
+## 校验下载文件
+
+从[官方发布页](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.0)下载 [DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg) 和[校验文件](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg.sha256)，将两个文件放在“下载”文件夹。在终端运行下面的命令。
+
+```sh
+cd ~/Downloads && shasum -a 256 -c iPadDesk-0.1.0-universal.dmg.sha256
+```
+
+看到 `iPadDesk-0.1.0-universal.dmg: OK` 表示文件与发布时的内容一致。校验失败时请停止安装，检查文件名和来源。校验值无法证明开发者身份。应用采用临时签名，未经 Apple 公证。若 macOS 阻止打开，请阅读[苹果的安全说明](https://support.apple.com/zh-cn/102445)，保持系统安全防护开启。
+
 ## 首次连接
 
 1. 检查[苹果随航的系统要求](https://support.apple.com/zh-cn/102597)。使用能传输数据的 USB 线，保持 iPad 解锁，只对可信的 Mac 确认“信任”。
@@ -36,7 +46,9 @@
 
 ## 更新和卸载
 
-更新前请退出应用，在访达中把旧版移出 `~/Applications`，然后在源码目录运行以下命令。
+**使用 DMG 更新。** 退出 iPadDesk，先把旧版移到其他位置，再把新版拖进原来的“应用程序”文件夹。推出磁盘映像，打开已安装的应用并核对登录项，避免同时运行两个副本。
+
+**从源码更新。** 退出应用，在访达中把旧版移出 `~/Applications`，然后在源码目录运行以下命令。
 
 ```sh
 git pull --ff-only
@@ -45,7 +57,7 @@ make install
 open "$HOME/Applications/iPadDesk.app"
 ```
 
-验证新版后再处理旧副本。卸载时点击 **取消登录项并清除绑定**，然后将 `~/Applications/iPadDesk.app` 移到废纸篓。若应用已无法打开，可在系统设置里移除登录项，确认程序停止后执行 `defaults delete io.github.SeanTimeXc.iPadDesk` 清除本应用的偏好。源码目录可单独保留。
+验证新版后再处理旧副本。卸载时点击 **取消登录项并清除绑定**，然后将已安装的 iPadDesk 移到废纸篓。DMG 默认安装到 `/Applications`，源码安装到 `~/Applications`。若应用已无法打开，可在系统设置里移除登录项，确认程序停止后执行 `defaults delete io.github.SeanTimeXc.iPadDesk` 清除本应用的偏好。源码目录可单独保留。
 
 ## 真机检查清单
 

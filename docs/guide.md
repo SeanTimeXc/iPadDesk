@@ -2,6 +2,16 @@
 
 [Home](../README.md) · [简体中文](guide.zh-CN.md)
 
+## Verify the download
+
+Download the [DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg) and its [checksum](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg.sha256) from the [official release](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.0). To check the copy in your Downloads folder, run the following in Terminal.
+
+```sh
+cd ~/Downloads && shasum -a 256 -c iPadDesk-0.1.0-universal.dmg.sha256
+```
+
+Expect `iPadDesk-0.1.0-universal.dmg: OK`. If verification fails, stop and check the file names and source. The checksum confirms the file matches the published bytes. It cannot establish the developer’s identity. The app is ad hoc signed and has no Apple notarization. If macOS blocks it, [read Apple’s guidance](https://support.apple.com/en-us/102445). Keep system protections enabled.
+
 ## First connection
 
 1. Verify [Apple's Sidecar requirements](https://support.apple.com/en-us/102597). Use a USB data cable. Keep the iPad unlocked and accept the trust prompt only for a Mac you trust.
@@ -36,7 +46,9 @@
 
 ## Update or remove
 
-For an update, quit the app, move the old copy out of `~/Applications` in Finder, then run the following in your checkout.
+**DMG installation.** Quit iPadDesk, move the old app aside, then drag the new copy into the same Applications folder. Eject the image and open the installed app. Keep just one active copy and confirm the login setting.
+
+**Source installation.** Quit iPadDesk, move the old copy out of `~/Applications` in Finder, then run the following in your checkout.
 
 ```sh
 git pull --ff-only
@@ -45,7 +57,7 @@ make install
 open "$HOME/Applications/iPadDesk.app"
 ```
 
-Keep the old copy until you verify the new one. To uninstall, choose **Forget iPad and Remove Login Item**, then move `~/Applications/iPadDesk.app` to the Trash. If the app cannot open, remove its login item in System Settings and clear only its preferences with `defaults delete io.github.SeanTimeXc.iPadDesk` while it is stopped. The source checkout is separate.
+Keep the old copy until you verify the new one. To uninstall, choose **Forget iPad and Remove Login Item**, then move the installed app from `/Applications` (DMG) or `~/Applications` (source) to the Trash. If the app cannot open, remove its login item in System Settings and clear only its preferences with `defaults delete io.github.SeanTimeXc.iPadDesk` while it is stopped. The source checkout is separate.
 
 ## Hardware test checklist
 

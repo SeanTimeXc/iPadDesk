@@ -15,7 +15,18 @@ iPadDesk 是一个 macOS 菜单栏应用。首次配对后，插入 USB 线、�
 
 ## 开始使用
 
-准备一台运行 macOS 13 或更高版本的 Mac、一台支持随航的 iPad 和一根能传输数据的 USB 线。两台设备应登录同一个 Apple 账户，iPad 需要信任这台 Mac。构建使用苹果命令行工具，若尚未安装，请先运行 `xcode-select --install` 并等待安装完成。
+准备一台运行 macOS 13 或更高版本的 Mac、一台支持随航的 iPad 和一根能传输数据的 USB 线。两台设备应登录同一个 Apple 账户，iPad 需要信任这台 Mac。
+
+**[下载 iPadDesk 0.1.0 安装包](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg)** · Apple 芯片与 Intel 通用版 · [SHA-256 校验文件](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg.sha256) · [发布说明](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.0)
+
+打开 DMG，将 **iPadDesk** 拖到 **应用程序**，推出磁盘映像，再从“应用程序”打开。菜单栏里会出现 **iPad**。无需安装开发工具或自己编译。
+
+> 预览版使用临时签名，未经 Apple 公证，首次打开可能被 macOS 拦截。请先[核对下载文件](docs/guide.zh-CN.md#校验下载文件)，阅读[苹果的安全说明](https://support.apple.com/zh-cn/102445)后再决定是否打开。
+
+<details>
+<summary>自行从源码构建</summary>
+
+构建使用苹果命令行工具，若尚未安装，请先运行 `xcode-select --install` 并等待安装完成。
 
 ```sh
 git clone https://github.com/SeanTimeXc/iPadDesk.git
@@ -25,6 +36,10 @@ open "$HOME/Applications/iPadDesk.app"
 ```
 
 `make install` 会运行测试、编译、本机签名并将应用复制到个人“应用程序”目录。已有同名应用时会停止。无需管理员权限，也不用安装包管理器。
+
+</details>
+
+### 首次配对
 
 1. 只用 USB 接入**一台**已解锁的 iPad。在 **系统设置 → 显示器** 里选择这台 iPad，将用途设为 **扩展显示器**。确认 iPad 上出现了 Mac 桌面。
 2. 在 Mac 菜单栏点击 **iPad → 配对这台 iPad…**，核对设备名后确认。
