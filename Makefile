@@ -20,6 +20,7 @@ test: $(BUILD)/Tests $(BUILD)/SessionTests
 	./$(BUILD)/SessionTests
 	/usr/bin/plutil -lint Resources/Info.plist $(STRINGS)
 	/bin/sh scripts/check-locales.sh
+	/bin/sh scripts/check-privacy.sh
 
 build: $(APP)/Contents/_CodeSignature/CodeResources
 	/usr/bin/codesign --verify --strict "$(APP)"
