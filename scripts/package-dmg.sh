@@ -52,9 +52,12 @@ verify_app "$work/image/$app"
 python3 "$root/scripts/check-package.py" "$work/image"
 if [[ ${2:-} == "--stage-only" ]]; then exit 0; fi
 cd "$work"
-hdiutil create -quiet -format UDZO -fs HFS+ -volname iPadDesk -size 16m \
-    -srcfolder "$work/image" -srcowners off -nospotlight "$work/$name"
+# Build the HFS+ filesystem offline. A direct create from a folder can hang
+# while macOS tries to mount a temporary writable volume on a hosted Mac.
+hdiutil makehybrid -hfs -hfs-volume-name iPadDesk -o "$work/stage.dmg" "$work/image"
+hdiutil convert "$work/stage.dmg" -format UDZO -o "$work/$name"
 hdiutil verify "$work/$name"
+echo "Mounting read-only for inspection"
 hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" "$work/$name"
 attached=1
 python3 "$root/scripts/check-package.py" "$mount"
