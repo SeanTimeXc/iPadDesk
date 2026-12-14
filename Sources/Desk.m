@@ -33,7 +33,9 @@ static void later(double delay, dispatch_block_t block) {
     Mode mode;
     IONotificationPortRef port;
     io_iterator_t added, removed;
-    unsigned long usbEvent, screenEvent, inflight, lossEvent;
+    unsigned long usbEvent, screenEvent, inflight, lossEvent, disconnectEvent, pairEvent;
+    CGDirectDisplayID lastDisplay;
+    BOOL pairing;
     unsigned mirrorTries;
     BOOL screenSleeping, systemSleeping, locked, changing, pendingDetach;
 }
@@ -91,34 +93,82 @@ static void drain(void *context, io_iterator_t iterator) {
     [self quit];
 }
 
-// Confirm the active iPad with the user. The modal panel runs a nested event loop,
-// so verify both identities again before storing anything.
-- (BOOL)confirmPair:(NSString *)name {
+// Only the extended iPad shows the transient code. It is never saved or logged.
+- (NSString *)pairResponse:(NSString *)name display:(CGDirectDisplayID)screen code:(NSString *)code {
+    NSScreen *target = nil;
+    for (NSScreen *s in NSScreen.screens) {
+        if ([s.deviceDescription[@"NSScreenNumber"] unsignedIntValue] == screen) target = s;
+    }
+    if (!target || screen == CGMainDisplayID()) {
+        [self report:L(@"pair.required")];
+        return nil;
+    }
+    NSRect area = target.visibleFrame;
+    NSRect frame = NSMakeRect(round(NSMidX(area) - 132), NSMaxY(area) - 144, 264, 112);
+    NSPanel *panel = [[NSPanel alloc] initWithContentRect:frame
+        styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel
+        backing:NSBackingStoreBuffered defer:NO];
+    panel.releasedWhenClosed = NO;
+    panel.hidesOnDeactivate = NO;
+    panel.level = NSFloatingWindowLevel;
+    panel.collectionBehavior = NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary;
+    NSTextField *label = [NSTextField labelWithString:@"iPadDesk"];
+    label.alignment = NSTextAlignmentCenter;
+    label.frame = NSMakeRect(0, 78, 264, 21);
+    NSTextField *digits = [NSTextField labelWithString:code];
+    digits.font = [NSFont monospacedDigitSystemFontOfSize:44 weight:NSFontWeightSemibold];
+    digits.alignment = NSTextAlignmentCenter;
+    digits.frame = NSMakeRect(0, 10, 264, 60);
+    [panel.contentView addSubview:label];
+    [panel.contentView addSubview:digits];
     NSAlert *confirm = [NSAlert new];
     confirm.messageText = L(@"pair.title");
     confirm.informativeText = [NSString stringWithFormat:L(@"pair.details"), name];
+    NSTextField *entry = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 240, 26)];
+    entry.placeholderString = L(@"pair.code");
+    confirm.accessoryView = entry;
     [confirm addButtonWithTitle:L(@"pair.accept")];
     [confirm addButtonWithTitle:L(@"cancel")];
-    return [confirm runModal] == NSAlertFirstButtonReturn;
+    confirm.window.initialFirstResponder = entry;
+    [panel orderFrontRegardless];
+    NSModalResponse response = [confirm runModal];
+    [panel orderOut:nil];
+    return response == NSAlertFirstButtonReturn ? entry.stringValue : nil;
 }
 - (void)pair {
-    if (!sc || displayKey) return;
+    if (!sc || displayKey || mode.sleeping || pairing) return;
     NSArray *keys = ipadKeys();
     id<PadTarget> device = candidate(keys, [sc connectedDevices]);
-    if (!device || !displayFor(sc, device)) {
+    CGDirectDisplayID screen = displayFor(sc, device);
+    if (!device || !independent(screen)) {
         [self report:L(@"pair.required")];
         return;
     }
     NSString *digestKey = deviceKey(device);
-    if (![self confirmPair:device.name]) return;
+    NSString *name = [device.name copy];
+    if (!digestKey || !name.length) return;
+    unsigned long before = pairEvent;
+    NSString *code = [NSString stringWithFormat:@"%04u", arc4random_uniform(10000)];
+    pairing = YES;
+    NSString *answer = [self pairResponse:name display:screen code:code];
+    pairing = NO;
+    if (!answer) return;
+    if (![answer isEqualToString:code]) {
+        [self report:L(@"pair.mismatch")];
+        return;
+    }
+    // The modal panel runs a nested event loop. Recheck both identities and the actual display.
     NSArray *now = ipadKeys();
-    id current = candidate(now, [sc connectedDevices]);
-    if (![now isEqual:keys] || ![deviceKey(current) isEqual:digestKey] || !displayFor(sc, current)) {
+    id<PadTarget> current = candidate(now, [sc connectedDevices]);
+    if (before != pairEvent || mode.sleeping || ![now isEqual:keys] ||
+        ![deviceKey(current) isEqual:digestKey] || ![current.name isEqual:name] ||
+        displayFor(sc, current) != screen || !independent(screen)) {
         [self report:L(@"pair.changed")];
         return;
     }
     usbKey = keys.firstObject;
     displayKey = digestKey;
+    lastDisplay = screen;
     [prefs setObject:@{@"usb":usbKey, @"display":displayKey} forKey:@"Pair"];
     [self resume];
 }
@@ -191,22 +241,29 @@ static void drain(void *context, io_iterator_t iterator) {
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)app hasVisibleWindows:(BOOL)flag {
     [bar.button performClick:nil]; return NO;
 }
+- (void)checkUSB:(unsigned long)event retry:(unsigned)retry {
+    if (event != usbEvent) return;
+    NSArray *keys = ipadKeys();
+    if (!keys) {
+        if (retry < 2) later(0.6, ^{ [self checkUSB:event retry:retry+1]; });
+        else [self report:L(@"usb.error")];
+        return;
+    }
+    Effect effect = attach(&mode, [keys containsObject:usbKey]);
+    if (effect == Start) [self begin:1.5];
+    if (effect == Detach) [self endSession];
+}
 - (void)usbNotice {
+    ++pairEvent;
     if (!usbKey) return;
     unsigned long event = ++usbEvent;
-    later(0.7, ^{
-        if (event != self->usbEvent) return;
-        NSArray *keys = ipadKeys();
-        if (!keys) { [self report:L(@"usb.error")]; return; }
-        Effect effect = attach(&self->mode, [keys containsObject:self->usbKey]);
-        if (effect == Start) [self begin:1.5];
-        if (effect == Detach) [self endSession];
-    });
+    later(0.7, ^{ [self checkUSB:event retry:0]; });
 }
 - (void)power:(NSNotification *)note {
     if (!NSThread.isMainThread) {
         dispatch_async(dispatch_get_main_queue(), ^{ [self power:note]; }); return;
     }
+    ++pairEvent;
     NSString *n = note.name;
     if ([n isEqual:NSWorkspaceWillSleepNotification]) systemSleeping = YES;
     if ([n isEqual:NSWorkspaceDidWakeNotification]) systemSleeping = NO;
@@ -218,18 +275,18 @@ static void drain(void *context, io_iterator_t iterator) {
     if (!usbKey) { mode.sleeping = rest; return; }
     NSArray *keys = ipadKeys();
     BOOL present = keys ? [keys containsObject:usbKey] : mode.usb;
-    if (!rest && !present && mode.sleeping && pendingDetach && !mode.paused) [self endSession];
+    BOOL detachOnWake = !rest && !present && mode.sleeping && pendingDetach && !mode.paused;
     if (rest && mode.usb && !mode.paused) pendingDetach = YES;
     Effect effect = sleepChanged(&mode, rest, present);
     if (!rest) pendingDetach = NO;
     if (effect == Start) [self begin:3];
-    if (effect == Detach) [self endSession];
-    if (!rest && !mode.paused && !present) [self report:L(@"waiting")];
+    if (effect == Detach || detachOnWake) [self endSession];
     if (!rest) [self usbNotice];
 }
 - (void)begin:(double)delay {
     unsigned long ticket = mode.generation;
     if (!allowed(&mode, ticket)) return;
+    ++disconnectEvent;
     mirrorTries = 0;
     [self report:L(@"session.check")];
     later(delay, ^{ [self tryOnce:0 ticket:ticket]; });
@@ -237,6 +294,7 @@ static void drain(void *context, io_iterator_t iterator) {
 - (void)resume {
     if (!sc || !port || !added || !removed) { [self report:L(@"restart")]; return; }
     if (!displayKey || !usbKey) return;
+    ++disconnectEvent;
     userMode(&mode, false);
     [prefs setBool:NO forKey:@"Paused"];
     NSArray *keys = ipadKeys();
@@ -251,22 +309,43 @@ static void drain(void *context, io_iterator_t iterator) {
     [self endSession];
     [self settings];
 }
+// A successful callback alone does not prove the desktop disappeared. Require
+// two separate empty readings and the previous display to be offline.
+- (void)checkDisconnect:(unsigned long)event step:(unsigned)step sent:(BOOL)sent clear:(BOOL)previous {
+    if (event != disconnectEvent) return;
+    NSArray *online = [sc connectedDevices];
+    id active = pick(online, displayKey);
+    if (active && !sent) {
+        CGDirectDisplayID screen = displayFor(sc, active);
+        if (screen) lastDisplay = screen;
+        sent = YES;
+        [sc disconnectFromDevice:active completion:^(NSError *error) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (error && event == self->disconnectEvent) [self report:L(@"disconnect.error")];
+            });
+        }];
+    }
+    BOOL clear = [online isKindOfClass:NSArray.class] && !online.count && !changing &&
+        (!lastDisplay || !CGDisplayIsOnline(lastDisplay));
+    if (clear && previous) {
+        ++disconnectEvent;
+        lastDisplay = 0;
+        [self report:mode.paused ? L(@"disconnect.done") : L(@"detached")];
+    } else if (step >= 8) {
+        ++disconnectEvent;
+        [self report:L(@"disconnect.error")];
+    } else {
+        later(0.5, ^{ [self checkDisconnect:event step:step+1 sent:sent clear:clear]; });
+    }
+}
 - (void)endSession {
-    [self report:mode.paused ? L(@"paused") : L(@"detached")];
-    if (!displayKey || !sc) return;
-    id active = pick([sc connectedDevices], displayKey);
-    if (!active) return;
-    unsigned long ticket = mode.generation;
-    [sc disconnectFromDevice:active completion:^(NSError *error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (error && ticket == self->mode.generation)
-                [self report:L(@"disconnect.error")];
-        });
-    }];
+    [self report:L(@"disconnect.check")];
+    [self checkDisconnect:++disconnectEvent step:0 sent:NO clear:NO];
 }
 
 // A sustained loss while awake and tethered is treated as a manual disconnect.
 - (void)screens:(NSNotification *)note {
+    ++pairEvent;
     unsigned long event = ++screenEvent;
     later(0.35, ^{
         if (event != self->screenEvent || self->mode.sleeping || self->mode.paused || !self->mode.usb) return;
@@ -285,6 +364,7 @@ static void drain(void *context, io_iterator_t iterator) {
     if (![currentUSB containsObject:usbKey]) { [self usbNotice]; return; }
     id active = pick([sc connectedDevices], displayKey);
     CGDirectDisplayID screen = displayFor(sc, active);
+    if (screen) lastDisplay = screen;
     Effect effect = observed(&mode, screen != 0, settled);
     if (effect == CheckLoss) {
         unsigned long loss = ++lossEvent;
@@ -308,6 +388,7 @@ static void drain(void *context, io_iterator_t iterator) {
     id active = pick(online, displayKey);
     CGDirectDisplayID screen = displayFor(sc, active);
     if (displayKey && screen) {
+        lastDisplay = screen;
         observed(&mode, true, true);
         if (independent(screen)) {
             [self report:L(@"extended")];
@@ -323,7 +404,7 @@ static void drain(void *context, io_iterator_t iterator) {
         [self report:L(@"retry")];
         return;
     }
-    if (displayKey && !active && online.count == 0 && !changing && (step == 0 || step == 3 || step == 6)) {
+    if (displayKey && !active && online && online.count == 0 && !changing && (step == 0 || step == 3 || step == 6)) {
         id found = pick([sc devices], displayKey);
         if (found) {
             changing = YES;
