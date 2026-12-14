@@ -52,9 +52,20 @@ verify_app "$work/image/$app"
 python3 "$root/scripts/check-package.py" "$work/image"
 if [[ ${2:-} == "--stage-only" ]]; then exit 0; fi
 cd "$work"
-# Build the HFS+ filesystem offline. A direct create from a folder can hang
-# while macOS tries to mount a temporary writable volume on a hosted Mac.
-hdiutil makehybrid -hfs -hfs-volume-name iPadDesk -o "$work/stage.dmg" "$work/image"
+# Populate a blank HFS+ volume explicitly. Hybrid image creation can add
+# FinderInfo to localized strings and invalidate a normally copied bundle.
+echo "Creating a blank HFS+ volume"
+hdiutil create -size 32m -fs HFS+ -layout SPUD -type UDIF -volname iPadDesk "$work/stage.dmg"
+hdiutil attach -nobrowse -noautoopen -mountpoint "$mount" "$work/stage.dmg"
+attached=1
+ditto --noextattr --norsrc --noacl "$work/image/$app" "$mount/$app"
+ln -s /Applications "$mount/Applications"
+cat "$work/image/Install.txt" > "$mount/Install.txt"
+cat "$work/image/LICENSE.txt" > "$mount/LICENSE.txt"
+codesign --verify --strict --all-architectures "$mount/$app"
+hdiutil detach "$mount"
+attached=0
+mkdir -p "$mount"
 hdiutil convert "$work/stage.dmg" -format UDZO -o "$work/$name"
 hdiutil verify "$work/$name"
 echo "Mounting read-only for inspection"
