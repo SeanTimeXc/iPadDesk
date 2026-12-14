@@ -21,7 +21,19 @@ You need a Mac running macOS 13 or later, a Sidecar-compatible iPad and a USB da
 
 Open the DMG and drag **iPadDesk** to **Applications**. Eject the image, then launch the installed app. Look for **iPad** in the menu bar. No compiler is needed.
 
-> This preview is ad hoc signed and has no Apple notarization. macOS may block the first launch. [Check the download](docs/guide.md#verify-the-download) and review [Apple’s guidance](https://support.apple.com/en-us/102445) before deciding whether to open it.
+### If macOS blocks the first launch
+
+This preview has an ad hoc signature and no Apple notarization. If **iPad** is already in the menu bar, continue to pairing.
+
+> Only proceed if the alert concerns verification, you [checked the download](docs/guide.md#verify-the-download) and you trust its source. Stop if macOS reports malware, damage or a risk of harm to your Mac.
+
+1. Dismiss the verification alert with **Done** or **OK**.
+2. Open **System Settings → Privacy & Security** and scroll to **Security**.
+3. Find **iPadDesk**, click **Open Anyway**, authenticate if prompted and confirm **Open**. Keep the Mac’s security settings enabled.
+
+![Illustrated steps showing Done, then Open Anyway next to iPadDesk](docs/images/first-open.en.png)
+
+[Can’t find the button?](docs/guide.md#if-macos-blocks-the-first-launch) · [Apple’s screenshots and guidance](https://support.apple.com/en-us/102445)
 
 <details>
 <summary>Build from source instead</summary>
@@ -44,6 +56,8 @@ open "$HOME/Applications/iPadDesk.app"
 1. Connect **one** unlocked iPad via USB. In **System Settings → Displays**, select it and choose **Extended Display**. Check that the Mac desktop appears on that iPad.
 2. In the menu bar, choose **iPad → Pair This iPad…**. Confirm the displayed name matches the device on your desk.
 3. Optionally enable **Open at Login**. Leave the app running to handle USB and wake events.
+
+[See pairing screenshots](docs/guide.md#first-connection) · [See pause and resume screenshots](docs/guide.md#switching-modes)
 
 ## At your desk
 
