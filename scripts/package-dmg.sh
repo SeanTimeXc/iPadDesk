@@ -1,12 +1,12 @@
 #!/bin/bash
-# Package a fresh export of a release tag. No installed apps or user preferences are inputs.
+# Package a fresh export of the exact source commit. No installed apps or user preferences are inputs.
 set -euo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")/.."
 tag=${1:?Usage: bash scripts/package-dmg.sh vX.Y.Z}
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Expected vX.Y.Z' >&2; exit 2; }
-commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
-git merge-base --is-ancestor "$commit" HEAD
+commit=$(git rev-parse --verify HEAD)
+/bin/sh scripts/check-privacy.sh --history
 name="iPadDesk-${tag#v}-universal.dmg"
 root=$PWD
 work=$(mktemp -d)
@@ -21,19 +21,18 @@ cleanup() {
 }
 trap cleanup EXIT
 mkdir "$work/source" "$work/image" "$mount" "$work/install"
-git archive "$commit" Makefile Resources Sources Tests scripts LICENSE | tar -xf - -C "$work/source"
+git archive "$commit" | tar -xf - -C "$work/source"
 cd "$work/source"
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
 [[ "v$version" == "$tag" ]] || { echo 'Tag and bundle version disagree' >&2; exit 1; }
 printf 'Source %s, version %s\n' "$commit" "$version"
 make test
-/bin/sh "$root/scripts/check-privacy.sh"
 make build CFLAGS='-fobjc-arc -Wall -Wextra -Werror -Wno-unused-parameter -ISources -arch arm64 -arch x86_64 -mmacosx-version-min=13.0'
 app=iPadDesk.app
 ditto --noextattr --norsrc --noacl "build/$app" "$work/image/$app"
 ln -s /Applications "$work/image/Applications"
 cat LICENSE > "$work/image/LICENSE.txt"
-cat "$root/Resources/Install.txt" > "$work/image/Install.txt"
+cat Resources/Install.txt > "$work/image/Install.txt"
 
 verify_app() {
     local bundle=$1
@@ -49,7 +48,7 @@ verify_app() {
     diff -rq "build/$app" "$bundle"
 }
 verify_app "$work/image/$app"
-python3 "$root/scripts/check-package.py" "$work/image"
+python3 -B "$work/source/scripts/check-package.py" "$work/image"
 if [[ ${2:-} == "--stage-only" ]]; then exit 0; fi
 cd "$work"
 # Populate a blank HFS+ volume explicitly. Hybrid image creation can add
@@ -71,7 +70,7 @@ hdiutil verify "$work/$name"
 echo "Mounting read-only for inspection"
 hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" "$work/$name"
 attached=1
-python3 "$root/scripts/check-package.py" "$mount"
+python3 -B "$work/source/scripts/check-package.py" "$mount"
 cmp "$work/image/Install.txt" "$mount/Install.txt"
 cmp "$work/image/LICENSE.txt" "$mount/LICENSE.txt"
 ditto "$mount/$app" "$work/install/$app"
