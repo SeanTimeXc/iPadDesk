@@ -11,13 +11,13 @@
 
 iPadDesk lives in the macOS menu bar. Pair one iPad once, and the app tries to restore [Apple Sidecar](https://support.apple.com/en-us/102597) when you connect the USB cable, launch the app or wake the Mac. Your pause choice survives a wake, a cable change and a restart.
 
-> **Early release · 0.1.0** — iPadDesk uses Apple's private SidecarCore framework. A macOS update can break it. Verify that Sidecar works manually before installing. Keep a regular Mac display available for setup.
+> **Early release · 0.1.1** — iPadDesk uses Apple's private SidecarCore framework. A macOS update can break it. Verify that Sidecar works manually before installing. Keep a regular Mac display available for setup.
 
 ## Get started
 
 You need a Mac running macOS 13 or later, a Sidecar-compatible iPad and a USB data cable. Sign in to the same Apple Account on both devices and trust the Mac on your iPad.
 
-**[Download iPadDesk 0.1.0 for Mac](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg)** · Universal DMG for Apple silicon and Intel · [SHA-256](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg.sha256) · [Release notes](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.0)
+**[Download iPadDesk 0.1.1 for Mac](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg)** · Universal DMG for Apple silicon and Intel · [SHA-256](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg.sha256) · [Release notes](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.1)
 
 Open the DMG and drag **iPadDesk** to **Applications**. Eject the image, then launch the installed app. Look for **iPad** in the menu bar. No compiler is needed.
 
@@ -54,7 +54,7 @@ open "$HOME/Applications/iPadDesk.app"
 ### Pair your iPad
 
 1. Connect **one** unlocked iPad via USB. In **System Settings → Displays**, select it and choose **Extended Display**. Check that the Mac desktop appears on that iPad.
-2. In the menu bar, choose **iPad → Pair This iPad…**. Confirm the displayed name matches the device on your desk.
+2. Choose **iPad → Pair This iPad…** on the Mac. Check the name and enter the four digits shown on the **wired iPad**, then click **Pair**. Cancel if the digits appear elsewhere.
 3. Optionally enable **Open at Login**. Leave the app running to handle USB and wake events.
 
 [See pairing screenshots](docs/guide.md#first-connection) · [See pause and resume screenshots](docs/guide.md#switching-modes)
@@ -66,7 +66,7 @@ open "$HOME/Applications/iPadDesk.app"
 | Use a second screen | Connect the paired iPad by USB. If it stays disconnected, unlock it and choose **Resume Auto-Extend**. |
 | Control iPad apps from the Mac | Choose **Pause for Universal Control…**. In Displays, select the iPad under **Link Keyboard and Mouse**. |
 | Keep the app from reclaiming the screen | Leave it paused. The menu bar shows **iPad ‖**. Only **Resume Auto-Extend** clears the pause. |
-| End a session | Unplug in automatic mode. iPadDesk requests a disconnect. Check the iPad, since Sidecar can stay connected over Wi-Fi. |
+| End a session | After unplugging in automatic mode or choosing Pause, iPadDesk checks twice. If Sidecar may still be active, disconnect in **Control Center → Screen Mirroring** and confirm the desktop disappears. |
 
 Switching away from Sidecar in macOS while the Mac is awake and USB is connected can also pause the app. Unexpected connection loss looks similar. [Read how to recover, update or uninstall](docs/guide.md).
 

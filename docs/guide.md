@@ -6,17 +6,17 @@
 
 ## Verify the download
 
-Download the [DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg) and its [checksum](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg.sha256) from the [official release](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.0). To check the copy in your Downloads folder, run the following in Terminal.
+Download the [DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg) and its [checksum](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg.sha256) from the [official release](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.1). To check the copy in your Downloads folder, run the following in Terminal.
 
 ```sh
-cd ~/Downloads && shasum -a 256 -c iPadDesk-0.1.0-universal.dmg.sha256
+cd ~/Downloads && shasum -a 256 -c iPadDesk-0.1.1-universal.dmg.sha256
 ```
 
-Expect `iPadDesk-0.1.0-universal.dmg: OK`. If verification fails, stop and check the file names and source. The checksum confirms the file matches the published bytes. It cannot establish the developer’s identity. The app is ad hoc signed and has no Apple notarization.
+Expect `iPadDesk-0.1.1-universal.dmg: OK`. If verification fails, stop and check the file names and source. The checksum confirms the file matches the published bytes. It cannot establish the developer’s identity. The app is ad hoc signed and has no Apple notarization.
 
 ## Install iPadDesk
 
-Open the [universal DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg) and drag **iPadDesk** onto **Applications**. Wait for the copy to finish, eject **iPadDesk** in the Finder sidebar, then double-click **iPadDesk** in **Applications**. You do not need Xcode.
+Open the [universal DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg) and drag **iPadDesk** onto **Applications**. Wait for the copy to finish, eject **iPadDesk** in the Finder sidebar, then double-click **iPadDesk** in **Applications**. You do not need Xcode.
 
 ![Installation diagram showing the drag from iPadDesk to Applications, then eject and open](images/install.en.png)
 
@@ -47,17 +47,19 @@ If **iPad** appears in the Mac menu bar, skip to [First connection](guide.md#fir
 
 ### Pair the iPad once
 
-Click **iPad** in the Mac menu bar. Select **Pair This iPad…** and check that the name in the dialog belongs to the iPad that is both plugged in and showing your desktop. If either check fails, click **Cancel**. iPadDesk cannot tell by itself whether the USB and Sidecar connections belong to the same physical device.
+Choose **iPad → Pair This iPad…** on the Mac. Check the name and enter the four digits shown on the **wired iPad**, then click **Pair**. Cancel if the digits appear elsewhere.
 
-| Choose **Pair This iPad…** | Check the name, then click **Pair** |
+The digits are temporary and never saved. USB and Sidecar use separate identifiers. Check the physical iPad because the app cannot verify that match by itself. Mirroring, multiple wired iPads, an incorrect entry or a device change stops pairing. Start again for a new code. The app remembers the device across USB ports, wake and reconnects. Existing public v0.1.0 pairings carry over.
+
+| Choose **Pair This iPad…** | Enter the digits from the wired iPad |
 | --- | --- |
-| ![Menu before pairing with Pair This iPad highlighted](images/pair.en.png) | ![Confirmation dialog with the sample name Demo iPad and the Pair button highlighted](images/confirm.en.png) |
+| ![Menu before pairing with Pair This iPad highlighted](images/pair.en.png) | ![Confirmation dialog with the sample name Demo iPad and the code field highlighted](images/confirm.en.png) |
 
 The top menu row should read **Using iPad as an extended display**. To test automatic reconnection, leave iPadDesk running, unplug the cable, wait for the session to end, then reconnect the unlocked iPad. If the app is paused, choose **Resume Auto-Extend**.
 
 **Open at Login** is optional. A check mark means it is enabled. If the menu says **Allow in Login Items…**, follow it to **System Settings → General → Login Items** and review the entry for iPadDesk. Startup happens after sign-in.
 
-*The installation and macOS settings images are diagrams. The annotated app screenshots use the v0.1.0 menu and dialog with a simulated device named Demo iPad. Wording and layout may vary by macOS version.*
+*The installation and macOS settings images are diagrams. The annotated app screenshots use the v0.1.1 menu and dialog with a simulated device named Demo iPad. Wording and layout may vary by macOS version.*
 
 ## Switching modes
 
@@ -67,6 +69,8 @@ The top menu row should read **Using iPad as an extended display**. To test auto
 | Choose **Pause for Universal Control…**. When Displays opens, select the iPad under **Link Keyboard and Mouse**. | Reconnect the unlocked iPad by USB. Click **iPad ‖ → Resume Auto-Extend**. Look for a Mac window on the iPad. |
 
 **iPad ‖** means automatic connection is paused. Reconnecting the cable, waking the Mac or relaunching the app keeps it paused until you resume. Disconnecting Sidecar in macOS while the Mac is awake and the cable is attached can also trigger a pause.
+
+After unplugging in automatic mode or choosing Pause, iPadDesk checks twice. If Sidecar may still be active, disconnect in **Control Center → Screen Mirroring** and confirm the desktop disappears.
 
 ### Other menu items
 

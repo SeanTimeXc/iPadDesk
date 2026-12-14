@@ -11,13 +11,13 @@
 
 iPadDesk 是一个 macOS 菜单栏应用。首次配对后，插入 USB 线、打开应用或唤醒 Mac 时，它会尝试恢复[苹果随航](https://support.apple.com/zh-cn/102597)。一旦暂停，重新插线、唤醒和重启都不会取消你的选择。
 
-> **早期版本 · 0.1.0**　应用依赖苹果的私有框架 SidecarCore，系统更新可能影响兼容性。请先确认系统自带的随航可以正常使用。首次配对时，Mac 需要有可用的显示器。
+> **早期版本 · 0.1.1**　应用依赖苹果的私有框架 SidecarCore，系统更新可能影响兼容性。请先确认系统自带的随航可以正常使用。首次配对时，Mac 需要有可用的显示器。
 
 ## 开始使用
 
 准备一台运行 macOS 13 或更高版本的 Mac、一台支持随航的 iPad 和一根能传输数据的 USB 线。两台设备应登录同一个 Apple 账户，iPad 需要信任这台 Mac。
 
-**[下载 iPadDesk 0.1.0 安装包](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg)** · Apple 芯片与 Intel 通用版 · [SHA-256 校验文件](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg.sha256) · [发布说明](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.0)
+**[下载 iPadDesk 0.1.1 安装包](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg)** · Apple 芯片与 Intel 通用版 · [SHA-256 校验文件](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg.sha256) · [发布说明](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.1)
 
 打开 DMG，将 **iPadDesk** 拖到 **应用程序**，推出磁盘映像，再从“应用程序”打开。菜单栏里会出现 **iPad**。无需安装开发工具或自己编译。
 
@@ -54,7 +54,7 @@ open "$HOME/Applications/iPadDesk.app"
 ### 首次配对
 
 1. 只用 USB 接入 **一台已解锁的 iPad**。在 **系统设置 → 显示器** 里选择这台 iPad，将用途设为 **扩展显示器**。确认 iPad 上出现了 Mac 桌面。
-2. 在 Mac 菜单栏点击 **iPad → 配对这台 iPad…**，核对设备名后确认。
+2. 点击 Mac 菜单栏的 **iPad → 配对这台 iPad…**，核对设备名，把**接线的 iPad** 上显示的四位数字输入 Mac 并点 **配对**。数字若出现在其他屏幕上，请取消。
 3. 希望每次登录后自动运行，可勾选 **登录时打开**。应用运行期间才会响应插线和唤醒事件。
 
 [查看首次配对截图](docs/guide.zh-CN.md#首次连接) · [查看暂停和恢复截图](docs/guide.zh-CN.md#切换模式)
@@ -66,7 +66,7 @@ open "$HOME/Applications/iPadDesk.app"
 | 用 iPad 扩展桌面 | 插上配对设备。若未连接，解锁 iPad 并点击 **恢复自动扩展并立即连接**。 |
 | 共享键鼠，操作 iPad 上的 App | 点击 **暂停自动连接，切换键盘鼠标…**，在打开的显示器设置中找到 **连接键盘和鼠标**，选中 iPad。 |
 | 持续保留手动选择 | 菜单栏显示 **iPad ‖** 表示已暂停。只有点击恢复才会重新开启自动连接。 |
-| 结束随航 | 自动模式下拔线，应用会请求断开。随航可能通过 Wi-Fi 继续连接，请确认 iPad 画面已经关闭。 |
+| 结束随航 | 自动模式下拔线或手动暂停后，应用会复查两次。若提示随航可能仍在显示，请在 **控制中心 → 屏幕镜像** 中断开，确认画面消失再拿走 iPad。 |
 
 如果 Mac 处于唤醒状态、USB 仍接着，直接在系统里断开随航也可能触发暂停。意外掉线会出现相同现象。[查看如何恢复连接、更新或卸载](docs/guide.zh-CN.md)。
 
