@@ -1,5 +1,15 @@
 # Changelog · 更新记录
 
+## 0.1.1 · 2026-12-14
+
+- Verify new pairings with four digits on the wired iPad. Existing public pairings stay in place.
+- Recheck Sidecar and display status after unplugging or pausing. Warn when the result is uncertain.
+- Scan source history and PNG metadata. Verify both draft files before publishing a protected release.
+
+- 新配对需核对接线 iPad 上的四位数字，公开版已有配对继续有效。
+- 拔线或暂停后复查随航和显示器状态，无法确认时提示手动检查。
+- 增加历史与 PNG 元数据扫描，逐字节核对草稿附件后再发布。
+
 ## 0.1.0 · 2026-12-14
 
 First public preview. The app targets macOS 13 or later. Private Sidecar APIs can change across OS versions.

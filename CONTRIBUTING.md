@@ -6,12 +6,13 @@ English and Simplified Chinese are both welcome. For a bug, use the [issue form]
 
 ## Local checks · 本地检查
 
-Use macOS and Apple Command Line Tools. Build and test in a disposable checkout. These commands do not install the app or start a Sidecar session.
+Use macOS, Apple Command Line Tools, Python 3 and a full clone. Build and test in a disposable checkout. These commands do not install the app or start a Sidecar session.
 
-在装有苹果命令行工具的 macOS 上执行以下命令。检查不会安装应用或启动随航。
+在装有苹果命令行工具和 Python 3 的 macOS 上使用完整克隆执行以下命令。检查不会安装应用或启动随航。
 
 ```sh
 make check
+/bin/sh scripts/check-privacy.sh --history
 git diff --check
 ```
 
@@ -37,3 +38,9 @@ git diff --check
 See [architecture notes](docs/architecture.md) for the pairing and pause rules. Contributions are distributed under the project's [MIT license](LICENSE).
 
 配对和暂停规则见[工作原理](docs/architecture.md)。贡献代码随项目使用 [MIT 许可证](LICENSE) 分发。
+
+## Release checks · 发布检查
+
+Use a full clone for history scanning. Review every screenshot visually and export PNGs without metadata. Update the bundle version, release notes in `docs/release.md` and workflow input together. Run **Publish DMG** on main for a new version. Keep release immutability enabled. A failed draft needs inspection before another attempt.
+
+使用完整克隆检查历史，人工审阅所有截图并导出无元数据的 PNG。同步更新应用版本、`docs/release.md` 和工作流参数。保持不可变发布开启，从主分支手动运行 **Publish DMG**。若发布中途失败，重试前先检查草稿。

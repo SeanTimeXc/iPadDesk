@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag
+        description: New version matching the main branch
         required: true
         type: string
-        default: v0.1.0
+        default: v0.1.1
 
 permissions:
   contents: read
@@ -34,8 +34,10 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then exit 1; fi
           bash scripts/package-dmg.sh "$TAG"
-          echo "source=$(git rev-parse "refs/tags/$TAG^{commit}")" >> "$GITHUB_OUTPUT"
+          echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "sha256=$(cut -d ' ' -f1 build/release/*.dmg.sha256)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -57,7 +59,7 @@ jobs:
         with:
           name: verified-dmg
           path: release
-      - name: Verify the tag, publish without replacing assets, then verify downloads
+      - name: Verify draft downloads before publishing an immutable preview
         working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -71,11 +73,39 @@ jobs:
           [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
           name="iPadDesk-${TAG#v}-universal.dmg"
           [[ -f "$name" && ! -L "$name" && -f "$name.sha256" && ! -L "$name.sha256" ]]
-          [[ "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" == "$SOURCE" ]]
-          gh release view "$TAG" --json tagName,isDraft
+          [[ "$SOURCE" == "$GITHUB_SHA" ]]
+          repo="repos/$GH_REPO"
+          [[ "$(gh api "$repo/branches/main" --jq .commit.sha)" == "$SOURCE" ]]
           printf '%s  %s\n' "$EXPECTED" "$name" | cmp - "$name.sha256"
           sha256sum --check "$name.sha256"
-          gh release upload "$TAG" "$name" "$name.sha256"
+          gh api "$repo/contents/docs/release.md?ref=$SOURCE" \
+            -H 'Accept: application/vnd.github.raw+json' > notes.md
+          grep -Fxq "## iPadDesk $TAG" notes.md
+          sed -i "s/@SOURCE@/$SOURCE/g; s/@SHA256@/$EXPECTED/g; s/@RUN@/$GITHUB_RUN_ID/g" notes.md
+          draft=$(gh api "$repo/releases" -X POST -f tag_name="$TAG" -f target_commitish="$SOURCE" \
+            -f name="iPadDesk $TAG" -F prerelease=true -F draft=true -F 'body=@notes.md' --jq .id)
+          [[ "$draft" =~ ^[0-9]+$ ]]
+          for asset in "$name" "$name.sha256"; do
+            response=$(curl --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+              --data-binary "@$asset" "https://uploads.github.com/$repo/releases/$draft/assets?name=$asset")
+            id=$(jq -er '.id' <<<"$response")
+            [[ "$id" =~ ^[0-9]+$ ]]
+            gh api "$repo/releases/assets/$id" -H 'Accept: application/octet-stream' > downloaded
+            cmp "$asset" downloaded
+          done
+          gh api "$repo/releases/$draft" | jq -e --arg tag "$TAG" --arg src "$SOURCE" \
+            '.draft and .prerelease and .tag_name == $tag and .target_commitish == $src and (.assets|length) == 2'
+          [[ "$(gh api "$repo/branches/main" --jq .commit.sha)" == "$SOURCE" ]]
+          gh api "$repo/releases/$draft" -X PATCH -F draft=false -F prerelease=true --jq .html_url
+          for attempt in {1..12}; do
+            if gh api "$repo/releases/$draft" | jq -e '.immutable and .prerelease and (.draft | not)'; then
+              break
+            fi
+            sleep 5
+          done
+          gh api "$repo/releases/$draft" | jq -e '.immutable and .prerelease and (.draft | not)'
+          [[ "$(gh api "$repo/commits/$TAG" --jq .sha)" == "$SOURCE" ]]
           gh release download "$TAG" --dir check -p "$name" -p "$name.sha256"
           cmp "$name" "check/$name"
           cmp "$name.sha256" "check/$name.sha256"

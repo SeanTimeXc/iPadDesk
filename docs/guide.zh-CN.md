@@ -6,17 +6,17 @@
 
 ## 校验下载文件
 
-从[官方发布页](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.0)下载 [DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg) 和[校验文件](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg.sha256)，将两个文件放在“下载”文件夹。在终端运行下面的命令。
+从[官方发布页](https://github.com/SeanTimeXc/iPadDesk/releases/tag/v0.1.1)下载 [DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg) 和[校验文件](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg.sha256)，将两个文件放在“下载”文件夹。在终端运行下面的命令。
 
 ```sh
-cd ~/Downloads && shasum -a 256 -c iPadDesk-0.1.0-universal.dmg.sha256
+cd ~/Downloads && shasum -a 256 -c iPadDesk-0.1.1-universal.dmg.sha256
 ```
 
-看到 `iPadDesk-0.1.0-universal.dmg: OK` 表示文件与发布时的内容一致。校验失败时请停止安装，检查文件名和来源。校验值无法证明开发者身份。应用采用临时签名，未经 Apple 公证。
+看到 `iPadDesk-0.1.1-universal.dmg: OK` 表示文件与发布时的内容一致。校验失败时请停止安装，检查文件名和来源。校验值无法证明开发者身份。应用采用临时签名，未经 Apple 公证。
 
 ## 安装 iPadDesk
 
-打开[通用版 DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.0/iPadDesk-0.1.0-universal.dmg)，将 **iPadDesk** 拖到 **应用程序** 文件夹。等复制完成，在访达侧边栏推出 **iPadDesk** 磁盘映像，再到“应用程序”里双击 **iPadDesk**。无需安装 Xcode。
+打开[通用版 DMG](https://github.com/SeanTimeXc/iPadDesk/releases/download/v0.1.1/iPadDesk-0.1.1-universal.dmg)，将 **iPadDesk** 拖到 **应用程序** 文件夹。等复制完成，在访达侧边栏推出 **iPadDesk** 磁盘映像，再到“应用程序”里双击 **iPadDesk**。无需安装 Xcode。
 
 ![安装示意图，将 iPadDesk 拖入应用程序，推出映像，再打开已安装的应用](images/install.zh-CN.png)
 
@@ -47,17 +47,19 @@ cd ~/Downloads && shasum -a 256 -c iPadDesk-0.1.0-universal.dmg.sha256
 
 ### 在菜单栏配对一次
 
-点 Mac 菜单栏的 **iPad → 配对这台 iPad…**。核对弹窗中的设备名，确认插着 USB 线、正在显示 Mac 桌面的是同一台 iPad，再点 **配对**。如果不一致，请点 **取消**。应用无法自行确认 USB 和随航连接是否来自同一台设备。
+点击 Mac 菜单栏的 **iPad → 配对这台 iPad…**，核对设备名，把**接线的 iPad** 上显示的四位数字输入 Mac 并点 **配对**。数字若出现在其他屏幕上，请取消。
 
-| 选择“配对这台 iPad…” | 核对设备名后点“配对” |
+数字只用于这次确认，不会保存。系统分别提供 USB 和随航标识，应用无法独自确认它们属于同一台设备。镜像模式、接入多台 iPad、输错数字或中途更换设备时均不会保存新配对。重新选择配对即可获取新数字。配对跟随设备，换 USB 接口、唤醒和日常插线都不用再输入。公开版 v0.1.0 原有配对会保留。
+
+| 选择“配对这台 iPad…” | 输入接线 iPad 上的数字 |
 | --- | --- |
-| ![未配对的菜单，标出配对这台 iPad](images/pair.zh-CN.png) | ![配对确认框，示例名为 Demo iPad，标出配对按钮](images/confirm.zh-CN.png) |
+| ![未配对的菜单，标出配对这台 iPad](images/pair.zh-CN.png) | ![配对确认框，示例名为 Demo iPad，标出四位数字输入框](images/confirm.zh-CN.png) |
 
 菜单首行显示 **已连接扩展屏** 后，可以试一次自动重连。保持 iPadDesk 运行，拔线并等待随航结束，再接回已解锁的 iPad。若菜单显示暂停，点 **恢复自动扩展并立即连接**。
 
 **登录时打开** 可按需勾选。菜单项前有勾表示已启用。如果看到 **在系统设置中允许登录项…**，点它进入 **系统设置 → 通用 → 登录项**，核对并允许 iPadDesk。应用会在登录 Mac 后启动。
 
-*安装和系统设置配图是操作示意图。应用截图来自 v0.1.0 的菜单与确认框，使用模拟设备 Demo iPad，绿色边框标出操作位置。不同 macOS 版本的界面和措辞可能有差异。*
+*安装和系统设置配图是操作示意图。应用截图来自 v0.1.1 的菜单与确认框，使用模拟设备 Demo iPad，绿色边框标出操作位置。不同 macOS 版本的界面和措辞可能有差异。*
 
 ## 切换模式
 
@@ -67,6 +69,8 @@ cd ~/Downloads && shasum -a 256 -c iPadDesk-0.1.0-universal.dmg.sha256
 | 点 **暂停自动连接，切换键盘鼠标…**，在自动打开的显示器设置里，手动选择 **连接键盘和鼠标** 下的 iPad。 | 用 USB 接回已解锁的 iPad，点 **iPad ‖ → 恢复自动扩展并立即连接**，确认 iPad 重新显示 Mac 桌面。 |
 
 菜单栏显示 **iPad ‖** 时，重新插线、唤醒 Mac 或重开应用都会保留暂停状态，直到你主动恢复。Mac 醒着且 USB 仍连接时，直接在系统中断开随航也可能触发暂停。
+
+自动模式下拔线或手动暂停后，应用会复查随航连接与上次显示器的状态。如果约四秒后仍无法确认，请在 **控制中心 → 屏幕镜像** 中断开，确认画面消失再拿走 iPad。
 
 ### 其他菜单项
 
